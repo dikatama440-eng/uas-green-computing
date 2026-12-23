@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: solarsmart-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build --workspace=apps/api
+    startCommand: npm run migrate:prod --workspace=apps/api && npm run start --workspace=apps/api
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 24.14.1
+      - key: DATABASE_SSL
+        value: "true"
+      - key: DATABASE_SSL_REJECT_UNAUTHORIZED
+        value: "true"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GROQ_API_KEY
+        sync: false
+      - key: WEB_ORIGIN
+        sync: false
