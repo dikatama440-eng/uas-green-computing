@@ -1,10 +1,13 @@
 import crypto from 'node:crypto';
-import Groq, {
+import GroqImport, {
   APIConnectionTimeoutError,
   APIError,
   RateLimitError,
 } from 'groq-sdk';
-import type { ChatCompletionCreateParamsNonStreaming } from 'groq-sdk/resources/chat/completions.mjs';
+import type {
+  ChatCompletion,
+  ChatCompletionCreateParamsNonStreaming,
+} from 'groq-sdk/resources/chat/completions.mjs';
 import { z } from 'zod';
 import { env } from '../config/env.js';
 import { logger } from '../config/logger.js';
@@ -21,6 +24,9 @@ import { getDashboardForUser } from './dashboard.service.js';
 import { getLatestForecastStatusForUser } from './forecast.service.js';
 import { requireInstallationForUser } from './installation.service.js';
 
+// Vercel membaca tipe CommonJS groq-sdk; cast ini hanya memperjelas tipenya.
+const Groq = GroqImport as unknown as typeof import('groq-sdk').default;
+
 export const AI_DAILY_QUOTA = 20;
 export const AI_PROMPT_VERSION = 'v1.0';
 const GROQ_TIMEOUT_MS = 20_000;
@@ -30,7 +36,7 @@ export interface AiClientLike {
   createCompletion: (
     params: ChatCompletionCreateParamsNonStreaming,
     options?: { timeout?: number },
-  ) => Promise<Groq.Chat.ChatCompletion>;
+  ) => Promise<ChatCompletion>;
 }
 
 /**
@@ -140,7 +146,7 @@ function parseRetryAfterMs(headers: Headers | undefined): number | null {
 async function callGroqWithRetryAfter(
   client: AiClientLike,
   params: ChatCompletionCreateParamsNonStreaming,
-): Promise<Groq.Chat.ChatCompletion> {
+): Promise<ChatCompletion> {
   try {
     return await client.createCompletion(params, { timeout: GROQ_TIMEOUT_MS });
   } catch (err) {
