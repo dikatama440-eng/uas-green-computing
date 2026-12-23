@@ -1,6 +1,6 @@
 import cookieParser from 'cookie-parser';
 import express, { type Express } from 'express';
-import helmet from 'helmet';
+import helmetImport from 'helmet';
 import { env } from './config/env.js';
 import { logger } from './config/logger.js';
 import { errorHandler } from './middleware/errorHandler.js';
@@ -16,6 +16,8 @@ import { healthRouter } from './routes/health.routes.js';
 import { createInstallationRouter } from './routes/installation.routes.js';
 import { createReportRouter } from './routes/report.routes.js';
 import { createWeatherRouter } from './routes/weather.routes.js';
+
+const helmet = helmetImport as unknown as typeof import('helmet').default;
 
 export function createApp(): Express {
   const app = express();
